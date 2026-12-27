@@ -45,18 +45,32 @@ pub fn base64_encode(bytes: &[u8], variant: Base64Variant) -> String {
 }
 
 pub fn base64_decode(input: &str, variant: Base64Variant) -> Result<Vec<u8>> {
-    let cleaned: String = input.chars().filter(|c| !c.is_whitespace()).collect();
+    let raw_bytes = input.as_bytes();
+    let cleaned_buf: Vec<u8>;
+    let slice: &[u8] = if raw_bytes.iter().any(|b| b.is_ascii_whitespace()) {
+        cleaned_buf = raw_bytes
+            .iter()
+            .copied()
+            .filter(|b| !b.is_ascii_whitespace())
+            .collect();
+        &cleaned_buf
+    } else {
+        raw_bytes
+    };
     let res = match variant {
-        Base64Variant::Standard => STANDARD.decode(cleaned.as_bytes()),
-        Base64Variant::StandardNoPad => {
-            STANDARD_NO_PAD.decode(cleaned.trim_end_matches('=').as_bytes())
-        }
-        Base64Variant::UrlSafe => URL_SAFE.decode(cleaned.as_bytes()),
-        Base64Variant::UrlSafeNoPad => {
-            URL_SAFE_NO_PAD.decode(cleaned.trim_end_matches('=').as_bytes())
-        }
+        Base64Variant::Standard => STANDARD.decode(slice),
+        Base64Variant::StandardNoPad => STANDARD_NO_PAD.decode(trim_eq(slice)),
+        Base64Variant::UrlSafe => URL_SAFE.decode(slice),
+        Base64Variant::UrlSafeNoPad => URL_SAFE_NO_PAD.decode(trim_eq(slice)),
     };
     res.map_err(|e| OxideError::InvalidInput(format!("invalid Base64 input: {e}")))
+}
+
+fn trim_eq(mut bytes: &[u8]) -> &[u8] {
+    while let Some(b'=') = bytes.last() {
+        bytes = &bytes[..bytes.len() - 1];
+    }
+    bytes
 }
 
 #[derive(Debug, Clone)]

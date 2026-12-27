@@ -167,14 +167,15 @@ pub fn yaml_to_json(input: &str, limits: &SecurityLimits) -> Result<ConversionRe
         });
     }
     let value = if docs.len() == 1 {
-        yaml_owned_to_json(&docs[0], 0, limits.max_json_depth, &mut warnings)?
+        let doc = docs.into_iter().next().unwrap();
+        yaml_owned_to_json(doc, 0, limits.max_json_depth, &mut warnings)?
     } else {
         warnings.push(format!(
             "YAML contained {} documents; exported as a JSON array.",
             docs.len()
         ));
         let mut arr = Vec::with_capacity(docs.len());
-        for d in &docs {
+        for d in docs {
             arr.push(yaml_owned_to_json(
                 d,
                 0,
@@ -190,7 +191,7 @@ pub fn yaml_to_json(input: &str, limits: &SecurityLimits) -> Result<ConversionRe
 }
 
 fn yaml_owned_to_json(
-    node: &YamlOwned,
+    node: YamlOwned,
     depth: usize,
     max_depth: usize,
     warnings: &mut Vec<String>,
@@ -203,8 +204,8 @@ fn yaml_owned_to_json(
     match node {
         YamlOwned::Value(scalar) => match scalar {
             saphyr::ScalarOwned::Null => Ok(Value::Null),
-            saphyr::ScalarOwned::Boolean(b) => Ok(Value::Bool(*b)),
-            saphyr::ScalarOwned::Integer(i) => Ok(Value::Number(Number::from(*i))),
+            saphyr::ScalarOwned::Boolean(b) => Ok(Value::Bool(b)),
+            saphyr::ScalarOwned::Integer(i) => Ok(Value::Number(Number::from(i))),
             saphyr::ScalarOwned::FloatingPoint(f) => {
                 let raw = f.into_inner();
                 Number::from_f64(raw).map(Value::Number).ok_or_else(|| {
@@ -213,7 +214,7 @@ fn yaml_owned_to_json(
                     ))
                 })
             }
-            saphyr::ScalarOwned::String(s) => Ok(Value::String(s.clone())),
+            saphyr::ScalarOwned::String(s) => Ok(Value::String(s)),
         },
         YamlOwned::Sequence(items) => {
             let mut out = Vec::with_capacity(items.len());
@@ -223,10 +224,10 @@ fn yaml_owned_to_json(
             Ok(Value::Array(out))
         }
         YamlOwned::Mapping(map) => {
-            let mut out = Map::new();
+            let mut out = Map::with_capacity(map.len());
             for (k, v) in map {
                 let key_str = match k {
-                    YamlOwned::Value(saphyr::ScalarOwned::String(s)) => s.clone(),
+                    YamlOwned::Value(saphyr::ScalarOwned::String(s)) => s,
                     YamlOwned::Value(saphyr::ScalarOwned::Integer(i)) => {
                         warnings.push(format!("Non-string YAML key {i} coerced to string."));
                         i.to_string()
@@ -254,13 +255,13 @@ fn yaml_owned_to_json(
         }
         YamlOwned::Tagged(_tag, inner) => {
             warnings.push("YAML custom tag metadata was discarded during JSON conversion.".into());
-            yaml_owned_to_json(inner, depth + 1, max_depth, warnings)
+            yaml_owned_to_json(*inner, depth + 1, max_depth, warnings)
         }
         YamlOwned::Alias(_) => Err(OxideError::Unsupported(
             "Unresolved YAML alias encountered".into(),
         )),
         YamlOwned::BadValue => Err(OxideError::Parse("Malformed YAML node".into())),
-        YamlOwned::Representation(raw, _, _) => Ok(Value::String(raw.clone())),
+        YamlOwned::Representation(raw, _, _) => Ok(Value::String(raw)),
     }
 }
 

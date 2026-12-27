@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="486" viewBox="0 0 920 486">
+<rect width="100%" height="100%" rx="8" fill="#14161A"/>
+<text x="24" y="34" font-family="Segoe UI,sans-serif" font-size="16" font-weight="700" fill="#F1EDE9">1 MB Workload Throughput (Higher is Better)</text>
+<text x="24" y="54" font-family="Segoe UI,sans-serif" font-size="11.5" fill="#9AA0A6">Input MiB/s computed from median end-to-end CLI latency.</text>
+<rect x="710" y="22" width="12" height="12" rx="2" fill="#D95F2B"/>
+<text x="728" y="32" font-family="Segoe UI,sans-serif" font-size="11.5" fill="#F1EDE9">OxideKit</text>
+<rect x="800" y="22" width="12" height="12" rx="2" fill="#4E79A7"/>
+<text x="818" y="32" font-family="Segoe UI,sans-serif" font-size="11.5" fill="#F1EDE9">DevToys 2.0</text>
+<line x1="220.0" y1="68" x2="220.0" y2="446" stroke="#2C313A" stroke-width="1"/>
+<text x="220.0" y="470" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#9AA0A6">0.0 MiB/s</text>
+<line x1="367.5" y1="68" x2="367.5" y2="446" stroke="#2C313A" stroke-width="1"/>
+<text x="367.5" y="470" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#9AA0A6">30.0 MiB/s</text>
+<line x1="515.0" y1="68" x2="515.0" y2="446" stroke="#2C313A" stroke-width="1"/>
+<text x="515.0" y="470" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#9AA0A6">60.0 MiB/s</text>
+<line x1="662.5" y1="68" x2="662.5" y2="446" stroke="#2C313A" stroke-width="1"/>
+<text x="662.5" y="470" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#9AA0A6">90.0 MiB/s</text>
+<line x1="810.0" y1="68" x2="810.0" y2="446" stroke="#2C313A" stroke-width="1"/>
+<text x="810.0" y="470" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#9AA0A6">119.9 MiB/s</text>
+<text x="208" y="96" text-anchor="end" font-family="Segoe UI,sans-serif" font-size="11.5" fill="#F1EDE9">json_format</text>
+<rect x="220" y="80" width="155.9" height="14" rx="3" fill="#D95F2B"/>
+<text x="381.9" y="91" font-family="Consolas,monospace" font-size="10.5" fill="#D95F2B">31.69 MiB/s</text>
+<rect x="220" y="97" width="9.2" height="14" rx="3" fill="#4E79A7"/>
+<text x="235.2" y="108" font-family="Consolas,monospace" font-size="10.5" fill="#4E79A7">1.88 MiB/s</text>
+<text x="208" y="142" text-anchor="end" font-family="Segoe UI,sans-serif" font-size="11.5" fill="#F1EDE9">json_minify</text>
+<rect x="220" y="126" width="261.5" height="14" rx="3" fill="#D95F2B"/>
+<text x="487.5" y="137" font-family="Consolas,monospace" font-size="10.5" fill="#D95F2B">53.17 MiB/s</text>
+<rect x="220" y="143" width="15.0" height="14" rx="3" fill="#4E79A7"/>
+<text x="241.0" y="154" font-family="Consolas,monospace" font-size="10.5" fill="#4E79A7">3.04 MiB/s</text>
+<text x="208" y="188" text-anchor="end" font-family="Segoe UI,sans-serif" font-size="11.5" fill="#F1EDE9">json_to_yaml</text>
+<rect x="220" y="172" width="133.9" height="14" rx="3" fill="#D95F2B"/>
+<text x="359.9" y="183" font-family="Consolas,monospace" font-size="10.5" fill="#D95F2B">27.23 MiB/s</text>
+<rect x="220" y="189" width="5.4" height="14" rx="3" fill="#4E79A7"/>
+<text x="231.4" y="200" font-family="Consolas,monospace" font-size="10.5" fill="#4E79A7">1.10 MiB/s</text>
+<text x="208" y="234" text-anchor="end" font-family="Segoe UI,sans-serif" font-size="11.5" fill="#F1EDE9">yaml_to_json</text>
+<rect x="220" y="218" width="60.6" height="14" rx="3" fill="#D95F2B"/>
+<text x="286.6" y="229" font-family="Consolas,monospace" font-size="10.5" fill="#D95F2B">12.32 MiB/s</text>
+<rect x="220" y="235" width="5.2" height="14" rx="3" fill="#4E79A7"/>
+<text x="231.2" y="246" font-family="Consolas,monospace" font-size="10.5" fill="#4E79A7">1.06 MiB/s</text>
+<text x="208" y="280" text-anchor="end" font-family="Segoe UI,sans-serif" font-size="11.5" fill="#F1EDE9">base64_encode</text>
+<rect x="220" y="264" width="357.7" height="14" rx="3" fill="#D95F2B"/>
+<text x="583.7" y="275" font-family="Consolas,monospace" font-size="10.5" fill="#D95F2B">72.71 MiB/s</text>
+<rect x="220" y="281" width="13.7" height="14" rx="3" fill="#4E79A7"/>
+<text x="239.7" y="292" font-family="Consolas,monospace" font-size="10.5" fill="#4E79A7">2.79 MiB/s</text>
+<text x="208" y="326" text-anchor="end" font-family="Segoe UI,sans-serif" font-size="11.5" fill="#F1EDE9">base64_decode</text>
+<rect x="220" y="310" width="480.5" height="14" rx="3" fill="#D95F2B"/>
+<text x="706.5" y="321" font-family="Consolas,monospace" font-size="10.5" fill="#D95F2B">97.69 MiB/s</text>
+<rect x="220" y="327" width="17.6" height="14" rx="3" fill="#4E79A7"/>
+<text x="243.6" y="338" font-family="Consolas,monospace" font-size="10.5" fill="#4E79A7">3.57 MiB/s</text>
+<text x="208" y="372" text-anchor="end" font-family="Segoe UI,sans-serif" font-size="11.5" fill="#F1EDE9">sha256</text>
+<rect x="220" y="356" width="590.0" height="14" rx="3" fill="#D95F2B"/>
+<text x="816.0" y="367" font-family="Consolas,monospace" font-size="10.5" fill="#D95F2B">119.94 MiB/s</text>
+<rect x="220" y="373" width="13.8" height="14" rx="3" fill="#4E79A7"/>
+<text x="239.8" y="384" font-family="Consolas,monospace" font-size="10.5" fill="#4E79A7">2.81 MiB/s</text>
+<text x="208" y="418" text-anchor="end" font-family="Segoe UI,sans-serif" font-size="11.5" fill="#F1EDE9">jsonpath</text>
+<rect x="220" y="402" width="161.6" height="14" rx="3" fill="#D95F2B"/>
+<text x="387.6" y="413" font-family="Consolas,monospace" font-size="10.5" fill="#D95F2B">32.86 MiB/s</text>
+<rect x="220" y="419" width="9.6" height="14" rx="3" fill="#4E79A7"/>
+<text x="235.6" y="430" font-family="Consolas,monospace" font-size="10.5" fill="#4E79A7">1.95 MiB/s</text>
+</svg>

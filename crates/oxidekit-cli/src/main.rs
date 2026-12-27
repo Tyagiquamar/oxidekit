@@ -4,11 +4,11 @@ use oxidekit_core::{CancellationToken, PipelineSpec, SecurityLimits};
 use oxidekit_crypto::{HashAlgorithm, hash_bytes, hash_file_streaming, jwt};
 use oxidekit_data::{DataFormat, IndexedDataFile, pipeline_exec::execute_pipeline};
 use oxidekit_encoding::{
-    Base64Variant, base64_decode_report, base64_encode, url_decode, url_encode_component,
+    Base64Variant, base64_decode, base64_encode, url_decode, url_encode_component,
 };
 use oxidekit_generators::{UuidOptions, UuidVersion, convert_timestamp, generate_uuids};
 use oxidekit_regex::{RegexFlags, search_file_mmap};
-use std::io::{self, Read};
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -230,7 +230,10 @@ fn run() -> Result<ExitCode> {
             JsonCmd::Format { file, indent } => {
                 let text = read_input_text(file.as_deref())?;
                 let res = oxidekit_json::format_json(&text, indent, &limits)?;
-                println!("{}", res.output);
+                let mut stdout = io::BufWriter::new(io::stdout().lock());
+                stdout.write_all(res.output.as_bytes())?;
+                stdout.write_all(b"\n")?;
+                stdout.flush()?;
                 if !res.large_integers.is_empty() {
                     eprintln!(
                         "note: preserved {} integer(s) exceeding 2^53",
@@ -241,7 +244,10 @@ fn run() -> Result<ExitCode> {
             JsonCmd::Minify { file } => {
                 let text = read_input_text(file.as_deref())?;
                 let res = oxidekit_json::minify_json(&text, &limits)?;
-                println!("{}", res.output);
+                let mut stdout = io::BufWriter::new(io::stdout().lock());
+                stdout.write_all(res.output.as_bytes())?;
+                stdout.write_all(b"\n")?;
+                stdout.flush()?;
             }
             JsonCmd::Validate { file } => {
                 let text = read_input_text(file.as_deref())?;
@@ -305,6 +311,12 @@ fn run() -> Result<ExitCode> {
             };
             let mid_warnings = json_mid.warnings;
             let out = match to {
+                FormatArg::Json if !matches!(detected, FormatArg::Json) => {
+                    oxidekit_json::convert::ConversionResult {
+                        output: json_mid.output,
+                        warnings: Vec::new(),
+                    }
+                }
                 FormatArg::Json => oxidekit_json::convert::ConversionResult {
                     output: oxidekit_json::format_json(&json_mid.output, 2, &limits)?.output,
                     warnings: Vec::new(),
@@ -317,10 +329,12 @@ fn run() -> Result<ExitCode> {
             for w in mid_warnings.iter().chain(out.warnings.iter()) {
                 eprintln!("warning: {w}");
             }
-            print!("{}", out.output);
+            let mut stdout = io::BufWriter::new(io::stdout().lock());
+            stdout.write_all(out.output.as_bytes())?;
             if !out.output.ends_with('\n') {
-                println!();
+                stdout.write_all(b"\n")?;
             }
+            stdout.flush()?;
         }
         Commands::Base64 { action } => match action {
             Base64Cmd::Encode { file, url_safe } => {
@@ -330,7 +344,10 @@ fn run() -> Result<ExitCode> {
                 } else {
                     Base64Variant::Standard
                 };
-                println!("{}", base64_encode(&bytes, variant));
+                let mut stdout = io::BufWriter::new(io::stdout().lock());
+                stdout.write_all(base64_encode(&bytes, variant).as_bytes())?;
+                stdout.write_all(b"\n")?;
+                stdout.flush()?;
             }
             Base64Cmd::Decode { file, url_safe } => {
                 let text = read_input_text(file.as_deref())?;
@@ -339,8 +356,10 @@ fn run() -> Result<ExitCode> {
                 } else {
                     Base64Variant::Standard
                 };
-                let report = base64_decode_report(&text, variant)?;
-                println!("{}", report.text);
+                let decoded = base64_decode(&text, variant)?;
+                let mut stdout = io::BufWriter::new(io::stdout().lock());
+                stdout.write_all(&decoded)?;
+                stdout.flush()?;
             }
         },
         Commands::Url { action } => match action {
