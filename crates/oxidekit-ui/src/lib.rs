@@ -753,9 +753,12 @@ impl OxideKitApp {
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let collapsed = category.is_some_and(|c| self.collapsed_categories.contains(&c));
+        let hdr_key = category
+            .map(|c| c as usize)
+            .unwrap_or_else(|| if title == "Favorites" { 100 } else { 101 });
         let mut group = div().flex().flex_col().gap(px(2.0)).px(px(8.0)).child(
             div()
-                .id(("sg-hdr", title))
+                .id(("sg-hdr", hdr_key))
                 .cursor_pointer()
                 .px(px(8.0))
                 .py(px(4.0))

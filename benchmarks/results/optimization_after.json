@@ -1,0 +1,37 @@
+{
+  "base64_decode_10mb": {
+    "ox_median_ms": 74.53,
+    "ox_peak_rss_mib": 26.75,
+    "dt_median_ms": 1510.6,
+    "dt_peak_rss_mib": 153.07,
+    "speedup": 20.27
+  },
+  "yaml_to_json_1mb": {
+    "ox_median_ms": 183.06,
+    "ox_peak_rss_mib": 23.61,
+    "dt_median_ms": 3125.33,
+    "dt_peak_rss_mib": 80.62,
+    "speedup": 17.07
+  },
+  "yaml_to_json_10mb": {
+    "ox_median_ms": 1558.71,
+    "ox_peak_rss_mib": 189.75,
+    "dt_median_ms": 7411.46,
+    "dt_peak_rss_mib": 231.12,
+    "speedup": 4.75
+  },
+  "json_format_10mb": {
+    "ox_median_ms": 341.36,
+    "ox_peak_rss_mib": 165.92,
+    "dt_median_ms": 2448.81,
+    "dt_peak_rss_mib": 373.92,
+    "speedup": 7.17
+  },
+  "json_format_100mb": {
+    "ox_median_ms": 2520.65,
+    "ox_peak_rss_mib": 1682.89,
+    "dt_median_ms": 9646.45,
+    "dt_peak_rss_mib": 3237.05,
+    "speedup": 3.83
+  }
+}

@@ -90,9 +90,23 @@ cargo run -p oxidekit-cli -- pipeline run fixtures/pipeline_decode_filter.toml -
 cargo run -p oxidekit-app
 ```
 
-## Benchmarks
+## Performance vs DevToys 2.0 (Measured on Windows 11, Intel Core i3-1315U, 16 GiB RAM)
 
-See [BENCHMARKS.md](BENCHMARKS.md). OxideKit only publishes verified, reproducible measurements.
+OxideKit (`0.1.0` MSVC release) vs official DevToys 2.0 (`v2.0.9.0` portable zip, full process tree including `msedgewebview2.exe`, ABBA alternating order, `n=30` warm):
+
+| Metric | OxideKit (GPUI D3D11) | DevToys 2.0 (WebView2) | Delta |
+| --- | ---: | ---: | ---: |
+| Desktop installed size | `47.17 MiB` | `193.62 MiB` (+ OS WebView2) | **75.6% smaller** |
+| CLI binary size | `13.27 MiB` | `77.54 MiB` | **82.9% smaller** |
+| Cold startup to interactive | `255.2 ms` | `1,214.6 ms` | **4.76x faster** |
+| Warm startup to interactive (median) | `183.4 ms` | `601.8 ms` | **3.28x faster** |
+| Idle working set (full process tree) | `91.0 MiB` (`1` proc) | `794.7 MiB` (`7` procs) | **88.5% lower** |
+| Idle private memory | `79.4 MiB` | `556.3 MiB` | **85.7% lower** |
+| Startup CPU time | `0.250 s` | `3.883 s` | **15.53x less** |
+| `sha256_100mb` (CLI) | `77.8 ms` | `399.6 ms` | **5.14x faster** |
+| `json_format_100mb` (CLI) | `2,493.2 ms` (`1,681 MiB`) | `9,577.7 ms` (`3,238 MiB`) | **3.84x faster, 48% less RAM** |
+
+Full raw CSV/JSON, SVG charts, honest regressions/asymmetric ops, Phase 7 before/after optimizations, and interactive HTML report: [benchmarks/reports/BENCHMARK_REPORT.md](benchmarks/reports/BENCHMARK_REPORT.md) and [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Security & Privacy
 

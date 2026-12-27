@@ -100,3 +100,30 @@ Cold-start runs (single uncached launch before warmups; Windows NTFS standby lis
 - GUI tool-switching latency and live heavy-paste responsiveness inside DevToys 2.0's WebView2 DOM were not automated via UI Automation in this run; only native `WM_NULL` responsiveness and process-tree lifecycle metrics were measured.
 - Windows Performance Recorder (WPR) trace capture requires elevation and was skipped.
 - DevToys 2.0 (`v2.0.9.0`) is tagged `prerelease: true` on GitHub because DevToys 2.x has not yet published a non-prerelease tag (`v1.0.13.0` from 2023 is the latest non-prerelease 1.x release).
+
+## Phase 7: Before-and-After Optimizations (Commit `fcb67ff`)
+
+Targeted fixes applied after analyzing the baseline profile:
+
+1. Eliminated a **double JSON parse + double pretty-print** in `oxidekit convert --from yaml --to json` (returned `yaml_to_json` output directly instead of re-parsing it through `format_json`).
+2. Converted `yaml_owned_to_json` to consume `saphyr::YamlOwned` **by value**, moving strings instead of cloning and freeing YAML DOM nodes as JSON is built.
+3. Added a **zero-copy fast path** in `oxidekit_encoding::base64_decode` when input has no ASCII whitespace (avoids allocating a full extra `String`).
+4. Switched CLI `base64 decode` from `base64_decode_report` (`bytes.clone()`) to `base64_decode` + `BufWriter` stdout writes (also applied `BufWriter` to `json format`, `json minify`, and `convert`).
+
+Re-benchmark on the downloaded CI release binary (`52119082805`, paired ABBA runs):
+
+| Scenario | Baseline OX RSS | Optimized OX RSS | RSS Delta | Baseline Speedup (DT/OX) | Optimized Speedup (DT/OX) | Note |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `base64_decode_10mb` | `37.84 MiB` | **`26.75 MiB`** | **-29.3%** | `11.33x` | **`20.27x`** | Eliminated duplicate 13 MiB clean-string + 10 MiB Vec clone |
+| `yaml_to_json_1mb` | `38.45 MiB` | **`23.61 MiB`** | **-38.6%** | `11.57x` | **`17.07x`** | Eliminated double JSON parse + YAML DOM clone |
+| `yaml_to_json_10mb` | `334.65 MiB` | **`189.75 MiB`** | **-43.3%** | `3.38x` | **`4.75x`** | Flipped from losing to DevToys (`236.8 MiB`) to beating DevToys (`231.1 MiB`, `-17.9%`) |
+| `json_format_10mb` | `165.33 MiB` | `165.92 MiB` | +0.4% | `7.39x` | `7.17x` | Unchanged (DOM dominates) |
+| `json_format_100mb` | `1680.55 MiB` | `1682.89 MiB` | +0.1% | `3.84x` | `3.83x` | Unchanged (DOM dominates) |
+
+*Note:* The re-benchmark pass ran with higher laptop thermal throttling (both DevToys and OxideKit wall-clock latencies increased proportionally on the same pass), so RSS and paired `DT/OX` speedup ratios reflect the isolated algorithmic gains; raw numbers are preserved in `benchmarks/results/optimization_after.json`.
+
+## Where DevToys 2.0 Outperformed OxideKit (No Cherry-Picking)
+
+- **`WM_NULL` ping median:** DevToys `0.158 ms` vs OxideKit `0.198 ms` (though DevToys had a `9.685 ms` max spike vs OxideKit `0.354 ms`).
+- **Baseline `yaml_to_json_10mb` peak RSS (pre-fix):** DevToys `236.8 MiB` vs OxideKit `334.65 MiB` (resolved in Phase 7 to `189.75 MiB`).
+- **Feature breadth:** DevToys 2.0 CLI ships `gzip`, `xmlf`, `sqlf` (CLI), and `imageconverter`, which are not yet implemented or CLI-wired in OxideKit.
