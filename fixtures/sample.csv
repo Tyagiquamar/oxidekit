@@ -1,0 +1,6 @@
+id,name,category,latency_ms,offline
+1,JSON Formatter,Data,0.8,true
+2,Base64 Codec,Encoding,0.1,true
+3,JWT Inspector,Security,0.4,true
+4,Regex Playground,Inspect,1.2,true
+5,Data Explorer,Data,4.5,true

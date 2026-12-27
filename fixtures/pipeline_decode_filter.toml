@@ -1,0 +1,13 @@
+name = "Base64 JSON to CSV"
+description = "Decode Base64 payload, select items with JSONPath, and emit CSV."
+
+[[steps]]
+kind = "base64_decode"
+
+[[steps]]
+kind = "json_path_query"
+[steps.params]
+query = "$.items[*]"
+
+[[steps]]
+kind = "json_to_csv"

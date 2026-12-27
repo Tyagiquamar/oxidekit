@@ -1,0 +1,23 @@
+[package]
+name = "oxidekit-encoding"
+description = "Encoding, decoding, Unicode/UTF-8 inspection, number bases, IEEE 754, and text utilities for OxideKit."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+base64.workspace = true
+hex.workspace = true
+html-escape.workspace = true
+oxidekit-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

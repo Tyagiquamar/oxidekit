@@ -1,0 +1,17 @@
+{
+  "project": "OxideKit",
+  "version": "0.1.0",
+  "offline": true,
+  "large_id": 90071992547409931234567890,
+  "engine": {
+    "ui": "GPUI",
+    "renderer": "Direct3D 11 / Metal / Vulkan",
+    "runtime": "Rust stable"
+  },
+  "features": [
+    { "name": "json-formatter", "mvp": true, "status": "ready" },
+    { "name": "jwt-inspector", "mvp": true, "status": "ready" },
+    { "name": "large-data-explorer", "mvp": false, "status": "ready" },
+    { "name": "json-graph", "mvp": false, "status": "ready" }
+  ]
+}

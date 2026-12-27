@@ -1,0 +1,5 @@
+{"ts":"2026-12-26T10:00:00Z","level":"info","service":"ingest","latency_ms":12,"rows":500}
+{"ts":"2026-12-26T10:00:01Z","level":"warn","service":"parser","latency_ms":84,"msg":"large integer preserved"}
+{"ts":"2026-12-26T10:00:02Z","level":"error","service":"indexer","latency_ms":410,"msg":"timeout reading chunk 7"}
+{"ts":"2026-12-26T10:00:03Z","level":"info","service":"query","latency_ms":4,"rows":42}
+{"ts":"2026-12-26T10:00:04Z","level":"error","service":"export","latency_ms":122,"msg":"cancelled by user"}

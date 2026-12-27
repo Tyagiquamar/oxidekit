@@ -1,0 +1,8 @@
+<oxidekit version="0.1.0" offline="true">
+  <engine>GPUI</engine>
+  <tools>
+    <tool mvp="true">json-formatter</tool>
+    <tool mvp="true">jwt-inspector</tool>
+    <tool mvp="false">data-explorer</tool>
+  </tools>
+</oxidekit>

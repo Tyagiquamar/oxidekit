@@ -1,0 +1,20 @@
+[package]
+name = "oxidekit-generators"
+description = "UUID, CSPRNG password/token, timestamp, timezone, duration, cron, and color generators for OxideKit."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+chrono.workspace = true
+chrono-tz.workspace = true
+cron.workspace = true
+oxidekit-core.workspace = true
+rand.workspace = true
+serde.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true

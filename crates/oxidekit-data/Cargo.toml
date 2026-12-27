@@ -1,0 +1,39 @@
+[package]
+name = "oxidekit-data"
+description = "Large structured data explorer engine (mmap, sparse indexing, bounded LRU cache, streaming search, Parquet/Arrow, SQL, and pipeline execution)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = ["parquet"]
+parquet = ["dep:parquet", "dep:arrow-array", "dep:arrow-schema", "dep:arrow-cast"]
+
+[dependencies]
+arrow-array = { workspace = true, optional = true }
+arrow-cast = { workspace = true, optional = true }
+arrow-schema = { workspace = true, optional = true }
+csv.workspace = true
+memmap2.workspace = true
+oxidekit-core.workspace = true
+oxidekit-crypto.workspace = true
+oxidekit-encoding.workspace = true
+oxidekit-json.workspace = true
+oxidekit-regex.workspace = true
+parquet = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+sqlformat.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+tempfile.workspace = true
+
+[[bench]]
+name = "data_bench"
+harness = false
+
+[lints]
+workspace = true

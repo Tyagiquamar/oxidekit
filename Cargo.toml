@@ -1,0 +1,126 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/oxidekit-core",
+    "crates/oxidekit-json",
+    "crates/oxidekit-encoding",
+    "crates/oxidekit-regex",
+    "crates/oxidekit-diff",
+    "crates/oxidekit-crypto",
+    "crates/oxidekit-generators",
+    "crates/oxidekit-data",
+    "crates/oxidekit-network",
+    "crates/oxidekit-graph",
+    "crates/oxidekit-storage",
+    "crates/oxidekit-cli",
+    "crates/oxidekit-theme",
+    "crates/oxidekit-editor",
+    "crates/oxidekit-ui",
+    "crates/oxidekit-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/tyagiquamar/oxidekit"
+
+[workspace.dependencies]
+# Internal crates
+oxidekit-core = { path = "crates/oxidekit-core" }
+oxidekit-json = { path = "crates/oxidekit-json" }
+oxidekit-encoding = { path = "crates/oxidekit-encoding" }
+oxidekit-regex = { path = "crates/oxidekit-regex" }
+oxidekit-diff = { path = "crates/oxidekit-diff" }
+oxidekit-crypto = { path = "crates/oxidekit-crypto" }
+oxidekit-generators = { path = "crates/oxidekit-generators" }
+oxidekit-data = { path = "crates/oxidekit-data" }
+oxidekit-network = { path = "crates/oxidekit-network" }
+oxidekit-graph = { path = "crates/oxidekit-graph" }
+oxidekit-storage = { path = "crates/oxidekit-storage" }
+oxidekit-theme = { path = "crates/oxidekit-theme" }
+oxidekit-editor = { path = "crates/oxidekit-editor" }
+oxidekit-ui = { path = "crates/oxidekit-ui" }
+
+# Core / async / errors
+anyhow = "1.0.105"
+thiserror = "2.0.24"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["arbitrary_precision", "preserve_order"] }
+indexmap = { version = "2.15.0", features = ["serde"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+directories = "6.0.0"
+
+# Formats & data
+saphyr = "0.4.1"
+toml = "1.2.3"
+quick-xml = "0.43.0"
+csv = "1.4.0"
+serde_json_path = "0.7.2"
+jsonschema = { version = "0.67.0", default-features = false, features = ["arbitrary-precision"] }
+memmap2 = "0.9.12"
+sqlformat = "0.5.1"
+parquet = { version = "60.3.0", default-features = false, features = ["arrow", "snap", "brotli", "flate2-zlib-rs", "lz4", "base64"] }
+arrow-array = "60.3.0"
+arrow-schema = "60.3.0"
+arrow-cast = "60.3.0"
+
+# Text, regex, diff
+regex = "1.13.2"
+similar = { version = "3.3.0", features = ["inline", "unicode"] }
+base64 = "0.23.1"
+hex = "0.4.3"
+html-escape = "0.3.1"
+url = "2.5.9"
+
+# Crypto & JWT
+sha2 = "0.11.3"
+sha1 = "0.11.0"
+md-5 = "0.11.0"
+blake3 = "1.8.9"
+hmac = "0.13.0"
+jsonwebtoken = { version = "12.0.0", default-features = false, features = ["rust_crypto", "use_pem"] }
+rand = "0.10.5"
+zeroize = "1.9.2"
+
+# Generators / time
+uuid = { version = "1.30.0", features = ["v4", "v7", "serde"] }
+chrono = { version = "0.4.46", features = ["serde"] }
+chrono-tz = "0.10.4"
+cron = "0.17.0"
+
+# Storage / CLI
+rusqlite = { version = "0.44.0", default-features = false, features = ["bundled", "cache"] }
+clap = { version = "4.6.10", features = ["derive", "env"] }
+
+# Graph export
+resvg = "0.51.0"
+tiny-skia = "0.12.0"
+
+# GUI (pinned for API stability)
+gpui-kit = { version = "=1.1.0", features = ["syntect"] }
+
+# Dev / benchmarks
+criterion = "0.8.2"
+proptest = "1.12.0"
+tempfile = "3.27.0"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 1

@@ -1,0 +1,153 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fmt:
+    name: Format Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all -- --check
+
+  pure-crates-test:
+    name: Pure Crates (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Clippy pure crates
+        run: >
+          cargo clippy
+          -p oxidekit-core
+          -p oxidekit-json
+          -p oxidekit-encoding
+          -p oxidekit-regex
+          -p oxidekit-diff
+          -p oxidekit-crypto
+          -p oxidekit-generators
+          -p oxidekit-data
+          -p oxidekit-network
+          -p oxidekit-graph
+          -p oxidekit-storage
+          -p oxidekit-cli
+          --all-targets
+      - name: Test pure crates
+        run: >
+          cargo test
+          -p oxidekit-core
+          -p oxidekit-json
+          -p oxidekit-encoding
+          -p oxidekit-regex
+          -p oxidekit-diff
+          -p oxidekit-crypto
+          -p oxidekit-generators
+          -p oxidekit-data
+          -p oxidekit-network
+          -p oxidekit-graph
+          -p oxidekit-storage
+          -p oxidekit-cli
+
+  benchmarks:
+    name: Criterion Benchmarks (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Run Criterion benchmarks
+        shell: pwsh
+        run: |
+          $cpu = (Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name)
+          $ram = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB, 1)
+          $os = (Get-CimInstance Win32_OperatingSystem).Caption
+          $rustc = (rustc --version)
+          "## OxideKit Criterion Benchmarks (Windows Runner)" >> $env:GITHUB_STEP_SUMMARY
+          "- **OS:** $os" >> $env:GITHUB_STEP_SUMMARY
+          "- **CPU:** $cpu" >> $env:GITHUB_STEP_SUMMARY
+          "- **RAM:** ${ram} GiB" >> $env:GITHUB_STEP_SUMMARY
+          "- **Toolchain:** $rustc" >> $env:GITHUB_STEP_SUMMARY
+          "" >> $env:GITHUB_STEP_SUMMARY
+          "### Results" >> $env:GITHUB_STEP_SUMMARY
+          '```text' >> $env:GITHUB_STEP_SUMMARY
+          cargo bench -p oxidekit-json --bench json_bench -- --warm-up-time 1 --measurement-time 3 2>&1 | Tee-Object -FilePath bench_json.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo bench -p oxidekit-data --bench data_bench -- --warm-up-time 1 --measurement-time 3 2>&1 | Tee-Object -FilePath bench_data.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Content bench_json.txt | Select-String -Pattern "time:|json_" >> $env:GITHUB_STEP_SUMMARY
+          Get-Content bench_data.txt | Select-String -Pattern "time:|jsonl_" >> $env:GITHUB_STEP_SUMMARY
+          '```' >> $env:GITHUB_STEP_SUMMARY
+      - name: Upload Criterion report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: criterion-windows-report
+          path: |
+            target/criterion
+            bench_json.txt
+            bench_data.txt
+
+  desktop-release-windows:
+    name: Desktop Release Build (Windows MSVC)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build release binaries
+        run: cargo build --release -p oxidekit-app -p oxidekit-cli
+      - name: Record binary sizes & CLI smoke test
+        shell: pwsh
+        run: |
+          $app = Get-Item target/release/oxidekit-app.exe
+          $cli = Get-Item target/release/oxidekit.exe
+          "## Windows MSVC Release Artifacts" >> $env:GITHUB_STEP_SUMMARY
+          "- **oxidekit-app.exe:** $([math]::Round($app.Length / 1MB, 2)) MiB" >> $env:GITHUB_STEP_SUMMARY
+          "- **oxidekit.exe:** $([math]::Round($cli.Length / 1MB, 2)) MiB" >> $env:GITHUB_STEP_SUMMARY
+          & $cli.FullName json validate fixtures/sample.json
+          & $cli.FullName data inspect fixtures/sample.jsonl --rows 3
+      - name: Upload Windows release binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: oxidekit-windows-msvc-release
+          path: |
+            target/release/oxidekit-app.exe
+            target/release/oxidekit.exe
+            LICENSE-MIT
+            LICENSE-APACHE
+            README.md
+
+  desktop-check-unix:
+    name: Desktop Check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libfontconfig1-dev libvulkan-dev pkg-config cmake
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check -p oxidekit-app

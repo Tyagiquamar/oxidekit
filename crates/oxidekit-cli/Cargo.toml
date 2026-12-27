@@ -1,0 +1,28 @@
+[package]
+name = "oxidekit-cli"
+description = "Shared offline command-line interface for OxideKit utilities, data inspection, and pipelines."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "oxidekit"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+oxidekit-core.workspace = true
+oxidekit-crypto.workspace = true
+oxidekit-data.workspace = true
+oxidekit-diff.workspace = true
+oxidekit-encoding.workspace = true
+oxidekit-generators.workspace = true
+oxidekit-json.workspace = true
+oxidekit-regex.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

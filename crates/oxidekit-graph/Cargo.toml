@@ -1,0 +1,19 @@
+[package]
+name = "oxidekit-graph"
+description = "Pure-Rust JSON node graph layout, viewport culling, LOD summaries, SVG export, and PNG export for OxideKit."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+oxidekit-core.workspace = true
+oxidekit-json.workspace = true
+resvg.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tiny-skia.workspace = true
+
+[lints]
+workspace = true

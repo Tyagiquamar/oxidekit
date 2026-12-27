@@ -1,0 +1,8 @@
+[project]
+name = "OxideKit"
+version = "0.1.0"
+offline = true
+
+[limits]
+max_json_depth = 128
+max_graph_nodes = 2000

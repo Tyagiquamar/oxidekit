@@ -1,0 +1,22 @@
+[package]
+name = "oxidekit-app"
+description = "OxideKit native GPU-accelerated desktop developer toolbox."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "oxidekit-app"
+path = "src/main.rs"
+
+[dependencies]
+gpui-kit.workspace = true
+oxidekit-theme.workspace = true
+oxidekit-ui.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

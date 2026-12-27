@@ -1,0 +1,30 @@
+[package]
+name = "oxidekit-ui"
+description = "GPUI views, app shell, command palette, MVP tools, data explorer, graph canvas, and pipelines for OxideKit."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+chrono.workspace = true
+gpui-kit.workspace = true
+oxidekit-core.workspace = true
+oxidekit-crypto.workspace = true
+oxidekit-data.workspace = true
+oxidekit-diff.workspace = true
+oxidekit-editor.workspace = true
+oxidekit-encoding.workspace = true
+oxidekit-generators.workspace = true
+oxidekit-graph.workspace = true
+oxidekit-json.workspace = true
+oxidekit-network.workspace = true
+oxidekit-regex.workspace = true
+oxidekit-storage.workspace = true
+oxidekit-theme.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

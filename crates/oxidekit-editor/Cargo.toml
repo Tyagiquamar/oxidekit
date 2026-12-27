@@ -1,0 +1,15 @@
+[package]
+name = "oxidekit-editor"
+description = "Reusable GPUI code editor and virtualized large-file viewer components for OxideKit."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+gpui-kit.workspace = true
+oxidekit-theme.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,9 @@
+name: oxidekit-demo
+offline: true
+limits:
+  max_json_depth: 128
+  max_graph_nodes: 2000
+tools:
+  - json_formatter
+  - jwt_inspector
+  - data_explorer
