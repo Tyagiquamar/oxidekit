@@ -674,7 +674,7 @@ pub fn render_settings(
                         .flex()
                         .items_center()
                         .justify_between()
-                        .child("Dark Theme (warm graphite + rust accent)")
+                        .child("Dark Theme (Fluent 2 / DevToys 2.0 charcoal)")
                         .child(
                             Switch::new("set-dark-mode")
                                 .checked(app.prefs.dark_mode)

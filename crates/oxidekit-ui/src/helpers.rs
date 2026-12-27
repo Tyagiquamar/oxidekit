@@ -4,15 +4,60 @@ use gpui_kit::{
     component::button::{Button, ButtonVariants as _},
     div, px,
 };
+use oxidekit_core::ToolId;
 use oxidekit_theme::OxidePalette;
 
+pub fn tool_glyph(id: ToolId) -> &'static str {
+    match id {
+        ToolId::JsonFormatter => "{}",
+        ToolId::FormatConverter => "<>",
+        ToolId::DataExplorer => "DB",
+        ToolId::JsonGraph => "GR",
+        ToolId::Base64 => "64",
+        ToolId::UrlEncoder => "%20",
+        ToolId::EncodingSuite => "U+",
+        ToolId::TextTools => "Aa",
+        ToolId::NumberTools => "0x",
+        ToolId::JwtInspector => "JWT",
+        ToolId::HashGenerator => "#",
+        ToolId::UuidGenerator => "ID",
+        ToolId::TimestampConverter => "TS",
+        ToolId::RegexPlayground => ".*",
+        ToolId::TextDiff => "+-",
+        ToolId::NetworkTools => "NET",
+        ToolId::Pipelines => ">>",
+        ToolId::Settings => "CFG",
+    }
+}
+
+pub fn icon_tile(id: ToolId, size: f32, palette: OxidePalette) -> Div {
+    let font_sz = if size >= 38.0 { 12.5 } else { 9.0 };
+    div()
+        .w(px(size))
+        .h(px(size))
+        .flex_shrink_0()
+        .rounded(px(if size >= 38.0 { 8.0 } else { 5.0 }))
+        .bg(palette.accent_soft)
+        .border_1()
+        .border_color(palette.accent.opacity(0.28))
+        .flex()
+        .items_center()
+        .justify_center()
+        .font_family(oxidekit_theme::MONO_FONT)
+        .text_size(px(font_sz))
+        .font_weight(FontWeight::BOLD)
+        .text_color(palette.accent)
+        .child(tool_glyph(id))
+}
+
+/// DevToys 2.0 Fluent rounded configuration / content card.
 pub fn card(palette: OxidePalette) -> Div {
     div()
         .flex()
         .flex_col()
-        .gap(px(8.0))
-        .p(px(12.0))
-        .rounded(px(6.0))
+        .gap(px(10.0))
+        .p(px(14.0))
+        .rounded(px(8.0))
         .border_1()
         .border_color(palette.border)
         .bg(palette.bg_panel)
@@ -22,18 +67,18 @@ pub fn section_title(text: impl Into<SharedString>, palette: OxidePalette) -> Di
     div()
         .text_size(px(11.0))
         .font_weight(FontWeight::SEMIBOLD)
-        .text_color(palette.text_muted)
+        .text_color(palette.text_secondary)
         .child(text.into())
 }
 
 pub fn badge(label: impl Into<SharedString>, color: Hsla, bg: Hsla) -> Div {
     div()
-        .px(px(7.0))
-        .py(px(2.0))
-        .rounded(px(4.0))
+        .px(px(8.0))
+        .py(px(2.5))
+        .rounded(px(99.0))
         .bg(bg)
         .border_1()
-        .border_color(color.opacity(0.35))
+        .border_color(color.opacity(0.32))
         .text_size(px(10.5))
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(color)
@@ -42,12 +87,12 @@ pub fn badge(label: impl Into<SharedString>, color: Hsla, bg: Hsla) -> Div {
 
 pub fn banner(text: impl Into<SharedString>, color: Hsla, palette: OxidePalette) -> Div {
     div()
-        .px(px(10.0))
-        .py(px(7.0))
-        .rounded(px(5.0))
+        .px(px(12.0))
+        .py(px(9.0))
+        .rounded(px(8.0))
         .border_1()
-        .border_color(color.opacity(0.45))
-        .bg(color.opacity(if palette.dark { 0.14 } else { 0.09 }))
+        .border_color(color.opacity(0.4))
+        .bg(color.opacity(if palette.dark { 0.12 } else { 0.08 }))
         .text_size(px(11.5))
         .text_color(palette.text_primary)
         .child(text.into())
@@ -64,19 +109,19 @@ pub fn kv_row(
         .items_center()
         .justify_between()
         .gap(px(12.0))
-        .py(px(4.0))
+        .py(px(5.0))
         .border_b_1()
-        .border_color(palette.border.opacity(0.6))
+        .border_color(palette.border.opacity(0.55))
         .child(
             div()
-                .text_size(px(11.5))
-                .text_color(palette.text_muted)
+                .text_size(px(12.0))
+                .text_color(palette.text_secondary)
                 .flex_shrink_0()
                 .child(key.into()),
         )
         .child(
             div()
-                .text_size(px(11.5))
+                .text_size(px(12.0))
                 .font_family(mono_font)
                 .text_color(palette.text_primary)
                 .overflow_hidden()
@@ -119,9 +164,9 @@ pub fn tab_chip(
     div()
         .id(id)
         .cursor_pointer()
-        .px(px(9.0))
-        .py(px(4.0))
-        .rounded(px(4.0))
+        .px(px(11.0))
+        .py(px(5.0))
+        .rounded(px(6.0))
         .border_1()
         .border_color(if active {
             palette.accent
@@ -131,8 +176,9 @@ pub fn tab_chip(
         .bg(if active {
             palette.accent_soft
         } else {
-            palette.bg_elevated
+            palette.bg_panel
         })
+        .hover(|s| s.bg(palette.bg_hover))
         .text_size(px(11.5))
         .font_weight(if active {
             FontWeight::SEMIBOLD
@@ -148,6 +194,7 @@ pub fn tab_chip(
         .child(label.into())
 }
 
+/// DevToys 2.0-style prominent left-aligned tool title and muted subtitle.
 pub fn tool_header(
     title: impl Into<SharedString>,
     subtitle: impl Into<SharedString>,
@@ -156,20 +203,18 @@ pub fn tool_header(
     div()
         .flex()
         .flex_col()
-        .gap(px(2.0))
-        .pb(px(8.0))
-        .border_b_1()
-        .border_color(palette.border)
+        .gap(px(3.0))
+        .pb(px(10.0))
         .child(
             div()
-                .text_size(px(16.0))
+                .text_size(px(22.0))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(palette.text_primary)
                 .child(title.into()),
         )
         .child(
             div()
-                .text_size(px(12.0))
+                .text_size(px(12.5))
                 .text_color(palette.text_muted)
                 .child(subtitle.into()),
         )

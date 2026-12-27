@@ -3,12 +3,13 @@ mod palette;
 mod views_data;
 mod views_extended;
 mod views_graph;
+mod views_home;
 mod views_mvp;
 
 use gpui_kit::{
     App, Context, Entity, FocusHandle, Focusable, FontWeight, InteractiveElement, IntoElement,
     KeyBinding, ParentElement, Render, StatefulInteractiveElement, Styled, Window, actions,
-    component::input::{EditorState, InputState},
+    component::input::{EditorState, Input, InputState},
     div,
     prelude::FluentBuilder as _,
     px, svg,
@@ -24,7 +25,7 @@ use oxidekit_storage::{AppPreferences, WorkspaceStore};
 use oxidekit_theme::OxidePalette;
 use std::collections::HashSet;
 
-use helpers::{badge, banner, card, kv_row, section_title, subtle_btn};
+use helpers::{badge, banner, card, icon_tile, kv_row, section_title, subtle_btn};
 use palette::{PaletteCommand, filtered_palette_entries, render_command_palette};
 use views_data::{DataExplorerState, render_data_explorer};
 use views_extended::{
@@ -32,6 +33,7 @@ use views_extended::{
     render_settings, render_text_tools,
 };
 use views_graph::{GraphViewState, render_graph_view};
+use views_home::render_all_tools_home;
 use views_mvp::{
     ConvertFormat, DiffMode, JsonSubMode, render_base64_tool, render_diff_tool,
     render_format_converter, render_hash_tool, render_json_tool, render_jwt_tool,
@@ -72,6 +74,10 @@ pub struct OxideKitApp {
     pub recent_tools: Vec<ToolId>,
     pub open_tabs: Vec<ToolId>,
     pub active_tool: ToolId,
+    pub show_home: bool,
+    pub home_category_filter: Option<ToolCategory>,
+    pub collapsed_categories: HashSet<ToolCategory>,
+    pub sidebar_search: Entity<InputState>,
 
     pub palette_open: bool,
     pub palette_query: Entity<InputState>,
@@ -176,7 +182,9 @@ impl OxideKitApp {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let store = WorkspaceStore::open_default()
             .unwrap_or_else(|_| WorkspaceStore::open_in_memory().expect("in-memory sqlite"));
-        let prefs = store.load_preferences();
+        let mut prefs = store.load_preferences();
+        // Keep the DevToys 2.0 spacious Fluent layout unless user explicitly opens Inspector.
+        prefs.show_inspector = false;
         oxidekit_theme::apply_theme(prefs.dark_mode, Some(window), cx);
 
         let favorites = store.list_favorites();
@@ -220,6 +228,10 @@ impl OxideKitApp {
                 ToolId::JsonGraph,
             ],
             active_tool: ToolId::JsonFormatter,
+            show_home: true,
+            home_category_filter: None,
+            collapsed_categories: HashSet::new(),
+            sidebar_search: new_single_line_input(window, cx, "Type to search for tools...", ""),
 
             palette_open: false,
             palette_query: new_single_line_input(
@@ -447,11 +459,13 @@ impl OxideKitApp {
         if sample_path.is_file() {
             app.load_data_file(sample_path, window, cx);
             app.active_tool = ToolId::JsonFormatter;
+            app.show_home = true;
         }
         app
     }
 
     pub fn open_tool(&mut self, tool: ToolId, cx: &mut Context<Self>) {
+        self.show_home = false;
         if !self.open_tabs.contains(&tool) {
             self.open_tabs.push(tool);
         }
@@ -507,11 +521,13 @@ impl OxideKitApp {
     }
 
     fn render_sidebar(&self, palette: OxidePalette, cx: &mut Context<Self>) -> impl IntoElement {
+        let query = self.sidebar_search.read(cx).value().to_string();
+        let q_lower = query.trim().to_lowercase();
+
         let brand = div()
-            .px(px(12.0))
-            .py(px(12.0))
-            .border_b_1()
-            .border_color(palette.border)
+            .px(px(14.0))
+            .pt(px(14.0))
+            .pb(px(10.0))
             .flex()
             .items_center()
             .justify_between()
@@ -519,47 +535,201 @@ impl OxideKitApp {
                 div()
                     .flex()
                     .items_center()
-                    .gap(px(8.0))
+                    .gap(px(9.0))
                     .child(svg().path("oxidekit-logo.svg").size(px(22.0)))
                     .child(
                         div()
-                            .text_size(px(13.5))
-                            .font_weight(FontWeight::BOLD)
+                            .text_size(px(14.0))
+                            .font_weight(FontWeight::SEMIBOLD)
                             .text_color(palette.text_primary)
                             .child("OxideKit"),
                     ),
             )
-            .child(badge("OFFLINE", palette.success, palette.bg_elevated));
+            .child(badge("NATIVE", palette.accent, palette.accent_soft));
+
+        let search_box = div().px(px(10.0)).pb(px(10.0)).child(
+            div()
+                .px(px(8.0))
+                .py(px(2.0))
+                .rounded(px(6.0))
+                .border_1()
+                .border_color(palette.border_strong)
+                .bg(palette.bg_input)
+                .child(
+                    Input::new(&self.sidebar_search)
+                        .appearance(false)
+                        .bordered(false),
+                ),
+        );
+
+        let all_tools_btn = div().px(px(8.0)).pb(px(6.0)).child(
+            div()
+                .id("sb-all-tools")
+                .cursor_pointer()
+                .px(px(10.0))
+                .py(px(7.0))
+                .rounded(px(6.0))
+                .bg(if self.show_home {
+                    palette.bg_selected
+                } else {
+                    palette.bg_sidebar
+                })
+                .hover(|s| s.bg(palette.bg_hover))
+                .flex()
+                .items_center()
+                .gap(px(10.0))
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.show_home = true;
+                    cx.notify();
+                }))
+                .child(
+                    div()
+                        .w(px(3.0))
+                        .h(px(16.0))
+                        .rounded(px(99.0))
+                        .bg(if self.show_home {
+                            palette.accent
+                        } else {
+                            gpui_kit::rgba(0x00000000).into()
+                        }),
+                )
+                .child(
+                    div()
+                        .text_size(px(12.5))
+                        .font_weight(if self.show_home {
+                            FontWeight::SEMIBOLD
+                        } else {
+                            FontWeight::NORMAL
+                        })
+                        .text_color(if self.show_home {
+                            palette.text_primary
+                        } else {
+                            palette.text_secondary
+                        })
+                        .child("All tools"),
+                ),
+        );
 
         let mut list = div()
             .id("sidebar-scroll")
             .flex_1()
             .overflow_y_scroll()
-            .py(px(8.0))
+            .py(px(4.0))
             .flex()
             .flex_col()
-            .gap(px(10.0));
+            .gap(px(8.0));
 
-        if !self.favorites.is_empty() {
-            list = list.child(self.render_sidebar_group("FAVORITES", &self.favorites, palette, cx));
+        if q_lower.is_empty() && !self.favorites.is_empty() {
+            list = list.child(self.render_sidebar_group(
+                "Favorites",
+                None,
+                &self.favorites,
+                palette,
+                cx,
+            ));
         }
-        if !self.recent_tools.is_empty() && !self.prefs.disable_history {
-            list = list.child(self.render_sidebar_group("RECENT", &self.recent_tools, palette, cx));
+        if q_lower.is_empty() && !self.recent_tools.is_empty() && !self.prefs.disable_history {
+            list = list.child(self.render_sidebar_group(
+                "Recent",
+                None,
+                &self.recent_tools,
+                palette,
+                cx,
+            ));
         }
 
         for cat in ToolCategory::ALL {
+            if *cat == ToolCategory::System {
+                continue;
+            }
             let ids: Vec<ToolId> = all_tools()
                 .iter()
                 .filter(|t| t.category == *cat)
+                .filter(|t| {
+                    q_lower.is_empty()
+                        || t.name.to_lowercase().contains(&q_lower)
+                        || t.short_name.to_lowercase().contains(&q_lower)
+                        || t.keywords.iter().any(|k| k.contains(&q_lower))
+                })
                 .map(|t| t.id)
                 .collect();
             if !ids.is_empty() {
-                list = list.child(self.render_sidebar_group(cat.label(), &ids, palette, cx));
+                list = list.child(self.render_sidebar_group(
+                    cat.label(),
+                    Some(*cat),
+                    &ids,
+                    palette,
+                    cx,
+                ));
             }
         }
 
+        let settings_active = !self.show_home && self.active_tool == ToolId::Settings;
+        let footer =
+            div()
+                .border_t_1()
+                .border_color(palette.border)
+                .p(px(8.0))
+                .flex()
+                .items_center()
+                .justify_between()
+                .gap(px(6.0))
+                .child(
+                    div()
+                        .id("sb-settings")
+                        .cursor_pointer()
+                        .flex_1()
+                        .px(px(10.0))
+                        .py(px(7.0))
+                        .rounded(px(6.0))
+                        .bg(if settings_active {
+                            palette.bg_selected
+                        } else {
+                            palette.bg_sidebar
+                        })
+                        .hover(|s| s.bg(palette.bg_hover))
+                        .flex()
+                        .items_center()
+                        .gap(px(8.0))
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.open_tool(ToolId::Settings, cx);
+                        }))
+                        .child(div().w(px(3.0)).h(px(16.0)).rounded(px(99.0)).bg(
+                            if settings_active {
+                                palette.accent
+                            } else {
+                                gpui_kit::rgba(0x00000000).into()
+                            },
+                        ))
+                        .child(icon_tile(ToolId::Settings, 20.0, palette))
+                        .child(
+                            div()
+                                .text_size(px(12.5))
+                                .text_color(if settings_active {
+                                    palette.text_primary
+                                } else {
+                                    palette.text_secondary
+                                })
+                                .child("Settings"),
+                        ),
+                )
+                .child(subtle_btn(
+                    "sb-theme-quick",
+                    if self.prefs.dark_mode {
+                        "Light"
+                    } else {
+                        "Dark"
+                    },
+                    cx.listener(|this, _, window, cx| {
+                        this.prefs.dark_mode = !this.prefs.dark_mode;
+                        oxidekit_theme::apply_theme(this.prefs.dark_mode, Some(window), cx);
+                        let _ = this.store.save_preferences(&this.prefs);
+                        cx.notify();
+                    }),
+                ));
+
         div()
-            .w(px(226.0))
+            .w(px(256.0))
             .flex_shrink_0()
             .h_full()
             .flex()
@@ -568,41 +738,61 @@ impl OxideKitApp {
             .border_r_1()
             .border_color(palette.border)
             .child(brand)
+            .child(search_box)
+            .child(all_tools_btn)
             .child(list)
+            .child(footer)
     }
 
     fn render_sidebar_group(
         &self,
         title: &'static str,
+        category: Option<ToolCategory>,
         ids: &[ToolId],
         palette: OxidePalette,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
-        let mut group = div().flex().flex_col().gap(px(1.0)).px(px(6.0)).child(
+        let collapsed = category.is_some_and(|c| self.collapsed_categories.contains(&c));
+        let mut group = div().flex().flex_col().gap(px(2.0)).px(px(8.0)).child(
             div()
+                .id(("sg-hdr", title))
+                .cursor_pointer()
                 .px(px(8.0))
-                .pb(px(3.0))
-                .text_size(px(10.0))
+                .py(px(4.0))
+                .rounded(px(4.0))
+                .hover(|s| s.bg(palette.bg_hover))
+                .flex()
+                .items_center()
+                .justify_between()
+                .text_size(px(11.0))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(palette.text_muted)
-                .child(title.to_uppercase()),
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    if let Some(c) = category
+                        && !this.collapsed_categories.remove(&c)
+                    {
+                        this.collapsed_categories.insert(c);
+                    }
+                    cx.notify();
+                }))
+                .child(title)
+                .when(category.is_some(), |el| {
+                    el.child(if collapsed { "+" } else { "-" })
+                }),
         );
+        if collapsed {
+            return group;
+        }
         for (idx, &id) in ids.iter().enumerate() {
             let meta = find_tool(id);
-            let active = self.active_tool == id;
+            let active = !self.show_home && self.active_tool == id;
             group = group.child(
                 div()
                     .id((title, idx))
                     .cursor_pointer()
                     .px(px(8.0))
-                    .py(px(5.0))
-                    .rounded(px(4.0))
-                    .border_l_2()
-                    .border_color(if active {
-                        palette.accent
-                    } else {
-                        palette.bg_sidebar
-                    })
+                    .py(px(6.0))
+                    .rounded(px(6.0))
                     .bg(if active {
                         palette.bg_selected
                     } else {
@@ -611,11 +801,25 @@ impl OxideKitApp {
                     .hover(|s| s.bg(palette.bg_hover))
                     .flex()
                     .items_center()
-                    .justify_between()
+                    .gap(px(8.0))
                     .on_click(cx.listener(move |this, _, _, cx| this.open_tool(id, cx)))
                     .child(
                         div()
-                            .text_size(px(12.0))
+                            .w(px(3.0))
+                            .h(px(16.0))
+                            .rounded(px(99.0))
+                            .bg(if active {
+                                palette.accent
+                            } else {
+                                gpui_kit::rgba(0x00000000).into()
+                            }),
+                    )
+                    .child(icon_tile(id, 20.0, palette))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .text_size(px(12.5))
                             .font_weight(if active {
                                 FontWeight::SEMIBOLD
                             } else {
@@ -629,14 +833,7 @@ impl OxideKitApp {
                             .overflow_hidden()
                             .text_ellipsis()
                             .child(meta.short_name),
-                    )
-                    .when(meta.mvp, |el| {
-                        el.child(div().size(px(5.0)).rounded(px(99.0)).bg(if active {
-                            palette.accent
-                        } else {
-                            palette.border_strong
-                        }))
-                    }),
+                    ),
             );
         }
         group
@@ -914,6 +1111,9 @@ impl OxideKitApp {
         palette: OxidePalette,
         cx: &mut Context<Self>,
     ) -> gpui_kit::AnyElement {
+        if self.show_home {
+            return render_all_tools_home(self, palette, cx).into_any_element();
+        }
         match self.active_tool {
             ToolId::JsonFormatter => render_json_tool(self, palette, cx).into_any_element(),
             ToolId::Base64 => render_base64_tool(self, palette, cx).into_any_element(),

@@ -4,7 +4,7 @@ use gpui_kit::{
     rgb,
 };
 
-/// OxideKit original visual palette tokens (warm graphite dark, paper-stone light, rust accent).
+/// OxideKit Fluent 2 palette mirroring DevToys 2.0's calm Windows 11 dark and light aesthetic.
 #[derive(Debug, Clone, Copy)]
 pub struct OxidePalette {
     pub dark: bool,
@@ -22,6 +22,7 @@ pub struct OxidePalette {
     pub text_secondary: Hsla,
     pub text_muted: Hsla,
     pub accent: Hsla,
+    pub accent_fill: Hsla,
     pub accent_soft: Hsla,
     pub success: Hsla,
     pub warning: Hsla,
@@ -34,52 +35,54 @@ impl OxidePalette {
     pub fn dark() -> Self {
         Self {
             dark: true,
-            bg_canvas: rgb(0x131416).into(),
-            bg_sidebar: rgb(0x181A1D).into(),
-            bg_toolbar: rgb(0x1B1D21).into(),
-            bg_panel: rgb(0x191B1E).into(),
-            bg_elevated: rgb(0x22252A).into(),
-            bg_input: rgb(0x111214).into(),
-            bg_hover: rgb(0x25282E).into(),
-            bg_selected: rgb(0x2C231F).into(),
-            border: rgb(0x2A2D34).into(),
-            border_strong: rgb(0x3A3F48).into(),
-            text_primary: rgb(0xF1EDE9).into(),
-            text_secondary: rgb(0xB8B2AB).into(),
-            text_muted: rgb(0x7E7A74).into(),
-            accent: rgb(0xD95F2B).into(),
-            accent_soft: rgb(0x3B231A).into(),
-            success: rgb(0x46A77A).into(),
-            warning: rgb(0xD99B38).into(),
-            danger: rgb(0xDF5B57).into(),
-            diff_add_bg: rgb(0x183024).into(),
-            diff_del_bg: rgb(0x361E1E).into(),
+            bg_canvas: rgb(0x202020).into(),
+            bg_sidebar: rgb(0x181818).into(),
+            bg_toolbar: rgb(0x1C1C1C).into(),
+            bg_panel: rgb(0x2B2B2B).into(),
+            bg_elevated: rgb(0x323232).into(),
+            bg_input: rgb(0x1E1E1E).into(),
+            bg_hover: rgb(0x383838).into(),
+            bg_selected: rgb(0x2C2C2C).into(),
+            border: rgb(0x353535).into(),
+            border_strong: rgb(0x454545).into(),
+            text_primary: rgb(0xFFFFFF).into(),
+            text_secondary: rgb(0xC5C5C5).into(),
+            text_muted: rgb(0x8F8F8F).into(),
+            accent: rgb(0x4CC2FF).into(),
+            accent_fill: rgb(0x0078D4).into(),
+            accent_soft: rgb(0x1D3547).into(),
+            success: rgb(0x6CCB5F).into(),
+            warning: rgb(0xFCE100).into(),
+            danger: rgb(0xFF99A4).into(),
+            diff_add_bg: rgb(0x1E3A24).into(),
+            diff_del_bg: rgb(0x442726).into(),
         }
     }
 
     pub fn light() -> Self {
         Self {
             dark: false,
-            bg_canvas: rgb(0xF5F3EF).into(),
-            bg_sidebar: rgb(0xECE9E3).into(),
-            bg_toolbar: rgb(0xF8F6F2).into(),
+            bg_canvas: rgb(0xF3F3F3).into(),
+            bg_sidebar: rgb(0xEEEEEE).into(),
+            bg_toolbar: rgb(0xF8F8F8).into(),
             bg_panel: rgb(0xFFFFFF).into(),
-            bg_elevated: rgb(0xF0EDE7).into(),
+            bg_elevated: rgb(0xF9F9F9).into(),
             bg_input: rgb(0xFFFFFF).into(),
-            bg_hover: rgb(0xE6E2DA).into(),
-            bg_selected: rgb(0xF5E5DC).into(),
-            border: rgb(0xDAD5CC).into(),
-            border_strong: rgb(0xC5BEB3).into(),
-            text_primary: rgb(0x1D1B18).into(),
-            text_secondary: rgb(0x524D47).into(),
-            text_muted: rgb(0x7B746C).into(),
-            accent: rgb(0xC24B1A).into(),
-            accent_soft: rgb(0xF5E2D8).into(),
-            success: rgb(0x247A52).into(),
-            warning: rgb(0xA66E12).into(),
-            danger: rgb(0xBA322E).into(),
-            diff_add_bg: rgb(0xE4F4EA).into(),
-            diff_del_bg: rgb(0xFAE5E4).into(),
+            bg_hover: rgb(0xEAEAEA).into(),
+            bg_selected: rgb(0xE5EFF8).into(),
+            border: rgb(0xE5E5E5).into(),
+            border_strong: rgb(0xD1D1D1).into(),
+            text_primary: rgb(0x1B1B1B).into(),
+            text_secondary: rgb(0x5C5C5C).into(),
+            text_muted: rgb(0x767676).into(),
+            accent: rgb(0x0067C0).into(),
+            accent_fill: rgb(0x0078D4).into(),
+            accent_soft: rgb(0xE3F0FB).into(),
+            success: rgb(0x0F7B0F).into(),
+            warning: rgb(0x9D5D00).into(),
+            danger: rgb(0xC42B1C).into(),
+            diff_add_bg: rgb(0xDFF6DD).into(),
+            diff_del_bg: rgb(0xFDE7E9).into(),
         }
     }
 
@@ -99,7 +102,7 @@ pub fn apply_theme(dark: bool, window: Option<&mut Window>, cx: &mut App) {
     Theme::update(cx, |theme| {
         theme.colors.background = p.bg_canvas;
         theme.colors.foreground = p.text_primary;
-        theme.colors.primary = p.accent;
+        theme.colors.primary = p.accent_fill;
         theme.colors.primary_hover = p.accent;
         theme.colors.accent = p.accent_soft;
         theme.colors.accent_foreground = p.text_primary;
@@ -123,9 +126,9 @@ pub fn apply_theme(dark: bool, window: Option<&mut Window>, cx: &mut App) {
         theme.colors.warning = p.warning;
         theme.colors.success = p.success;
         theme.colors.caret = p.accent;
-        theme.colors.button_primary = p.accent;
+        theme.colors.button_primary = p.accent_fill;
         theme.colors.button_primary_hover = p.accent;
-        theme.colors.button_primary_active = p.accent;
+        theme.colors.button_primary_active = p.accent_fill;
         theme.colors.button_primary_foreground = rgb(0xFFFFFF).into();
         theme.colors.tab_bar = p.bg_toolbar;
         theme.colors.tab_active = p.bg_canvas;
@@ -133,7 +136,7 @@ pub fn apply_theme(dark: bool, window: Option<&mut Window>, cx: &mut App) {
         theme.colors.tab_foreground = p.text_secondary;
         theme.colors.status_bar = p.bg_toolbar;
         theme.colors.status_bar_border = p.border;
-        theme.colors.sidebar_primary = p.accent;
+        theme.colors.sidebar_primary = p.accent_fill;
         theme.colors.sidebar_primary_foreground = rgb(0xFFFFFF).into();
         theme.colors.selection = p.accent_soft;
         theme.colors.list = p.bg_panel;
@@ -155,7 +158,7 @@ pub fn apply_theme(dark: bool, window: Option<&mut Window>, cx: &mut App) {
         };
         theme.font_size = gpui_kit::px(13.0);
         theme.mono_font_size = gpui_kit::px(12.5);
-        theme.radius = gpui_kit::px(5.0);
+        theme.radius = gpui_kit::px(8.0);
     });
 }
 

@@ -139,7 +139,7 @@ pub fn code_pane(
         .min_h(px(140.0))
         .min_w_0()
         .overflow_hidden()
-        .rounded(px(6.0))
+        .rounded(px(8.0))
         .border_1()
         .border_color(palette.border)
         .bg(palette.bg_input)
